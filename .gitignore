@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Tests and coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
+.ruff_cache/
+
+# Blender
+*.blend1
+
+# Example runs and third-party data (never published)
+examples/output/
+examples/data/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

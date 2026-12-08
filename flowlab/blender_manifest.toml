@@ -1,0 +1,21 @@
+schema_version = "1.0.0"
+
+id = "flowlab"
+version = "0.1.0"
+name = "FlowLab CFD"
+tagline = "Wind, ventilation and thermal airflow analysis"
+maintainer = "fraluegut"
+website = "https://github.com/fraluegut/flowlab"
+type = "add-on"
+
+tags = ["Physics", "3D View"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Read weather files, write OpenFOAM cases and result caches"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc"]

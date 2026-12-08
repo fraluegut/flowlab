@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  BLENDER_VERSION: "4.5.0"
+  COV_EXCLUDE_GPU: "pragma: gpu"   # no CUDA on the runners
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "ruff>=0.6"
+      - run: ruff check flowlab tests examples
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"   # Blender's Python: its site-packages are shared with Blender
+      - name: Install test tools
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -e ".[dev]"
+      - name: Cache Blender
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-${{ env.BLENDER_VERSION }}
+      - name: Download Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          series="${BLENDER_VERSION%.*}"
+          curl -fsSL "https://download.blender.org/release/Blender${series}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" | tar -xJ
+          mv "blender-${BLENDER_VERSION}-linux-x64" blender
+      - name: System libraries for Blender
+        run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+      - name: Core tests
+        run: make test-core
+      - name: Blender tests
+        run: make test-blender BLENDER=$PWD/blender/blender
+      - name: Coverage (100 % required)
+        run: |
+          .venv/bin/python -m coverage combine .coverage.core .coverage.blender
+          .venv/bin/python -m coverage report
+      - name: Build the extension
+        run: make build BLENDER=$PWD/blender/blender
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowlab-extension
+          path: dist/*.zip
